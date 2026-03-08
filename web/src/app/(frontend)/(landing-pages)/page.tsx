@@ -1,31 +1,75 @@
-import LandingPagesNav from "@/components/base/nav/InitialNav";
-import Embarcar from "./_components/Embarcar";
-import { headers } from "next/headers";
-import { auth } from "@/auth";
-import CarouselExample from "./_components/CarouselExample";
+"use client";
 
-export default async function Home() {
-  const session = await auth.api.getSession({
-    headers: await headers()
-  });
-  
-  const isLogged = !!session?.user;
+import { useState } from "react";
+import { Navbar } from "@/components/Navbar";
+import { ProdutoCard } from "@/components/ProdutoCard";
+
+interface Produto {
+  nome: string;
+  preco: number;
+}
+
+export default function Home() {
+  const [carrinho, setCarrinho] = useState<Produto[]>([]);
+
+  const valorTotalDoCarrinho = carrinho.reduce((total, produto) => total + produto.preco, 0);
+
+  function adicionarItem(nome: string, preco: number) {
+    const novoProduto = { nome, preco };
+    setCarrinho([...carrinho, novoProduto]); 
+  }
+
+  function removerItem(nome: string) {
+    const index = carrinho.findIndex((p) => p.nome === nome);
+    if (index !== -1) {
+      const novoCarrinho = [...carrinho];
+      novoCarrinho.splice(index, 1);
+      setCarrinho(novoCarrinho); 
+    }
+  }
 
   return (
-    <div className="min-h-screen">
-      <LandingPagesNav isLogged={isLogged} />
+    <div style={{ backgroundColor: '#F5F5DC', minHeight: '100vh', fontFamily: 'sans-serif' }}>
       
-      <main className="h-[70vh] w-full pt-20 pb-16 flex flex-col items-center justify-center text-center">
-        <h1 className="font-bold text-5xl text-pink-800">Página de Exemplo</h1>
-        <p className="pt-4 text-xl">Comece a editar seu site em <em className="text-pink-400">/app/(frontend)/(landing-pages)/page.tsx</em></p>
+      <Navbar 
+        quantidadeItens={carrinho.length} 
+        valorTotal={valorTotalDoCarrinho} 
+      />
+
+      <main style={{ padding: '40px', textAlign: 'center' }}>
+        <h2 style={{ color: '#A61B26', marginBottom: '40px' }}>Um café para cada momento...</h2>
+
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '30px', flexWrap: 'wrap' }}>
+          
+          <ProdutoCard
+            nome="Foco Total"
+            descricao="Para te dar aquela concentração com notas cítricas."
+            preco={42.00}
+            icone="🍋"
+            aoAdicionar={() => adicionarItem("Foco Total", 42.00)}
+            aoRemover={() => removerItem("Foco Total")}
+          />
+
+          <ProdutoCard
+            nome="Para tudo!"
+            descricao="desacelera."
+            preco={32.00}
+            icone="🧘‍♀️"
+            aoAdicionar={() => adicionarItem("Para tudo!", 32.00)}
+            aoRemover={() => removerItem("Para tudo!")}
+          />
+
+          <ProdutoCard
+            nome="Power Expresso"
+            descricao="Curto e extremamente forte."
+            preco={35.00}
+            icone="☕"
+            aoAdicionar={() => adicionarItem("Power Expresso", 35.00)}
+            aoRemover={() => removerItem("Power Expresso")}
+          />
+
+        </div>
       </main>
-
-      <div className="w-full flex items-center justify-center">
-        <Embarcar isLogged={isLogged} />
-      </div>
-
-      <p className="text-center pt-8">um carousel de exemplo :)</p>
-      <CarouselExample />
     </div>
   );
 }
