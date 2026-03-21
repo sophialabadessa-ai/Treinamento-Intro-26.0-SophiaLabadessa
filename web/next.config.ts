@@ -1,14 +1,8 @@
 import { type NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    rules: {
-      '*.svg': {
-        as: '*.js',
-        loaders: ['@svgr/webpack'],
-      },
-    },
-  },
+  serverExternalPackages: ['@prisma/client', 'prisma'],
+
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/i,

@@ -1,0 +1,26 @@
+meta {
+  name: Efetivar Compra
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:3000/api/compras/checkout
+  body: json
+  auth: inherit
+}
+
+body:json {
+  await prisma.compra.create({
+    data: {
+      userId: data.userId,
+      produtoIds: data.produtoIds,
+      precoTotal: 100.0, // <-- Se isso aqui estiver faltando, dá erro 500!
+    }
+  })
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

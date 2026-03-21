@@ -1,103 +1,49 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "mongodb"
-  url      = env("DATABASE_URL")
+ url      = env("DATABASE_URL")
 }
 
-enum Role {
-  USER
-  ADMIN
-  SUPER_ADMIN
-}
-
-// modelos de exemplo abaixo (pode deletar)
-model Curso {
-  id        String @id @default(auto()) @map("_id") @db.ObjectId
-  name      String
-  descricao String
-  slug      String @unique
-
-  materiasRelacionadas CursoMateriaRelacionada[]
-}
-
-model CursoMateriaRelacionada {
-  id        String @id @default(auto()) @map("_id") @db.ObjectId
-
-  curso   Curso  @relation(fields: [cursoId], references: [id])
-  cursoId String
-
-  materia   Materia @relation(fields: [materiaId], references: [id])
-  materiaId String
-
-  @@unique([cursoId, materiaId])
-}
-
-model Materia {
-  id                 String                    @id @default(uuid()) @map("_id")
-  name               String
-  descricao          String
-  cor                String
-  slug               String                    @unique
-  cursosRelacionados CursoMateriaRelacionada[]
-}
-
-model Licao {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId // id base do mongodb, + perfomance
-  name      String
-  descricao String
-  archived  Boolean? @default(false)
-}
-// modelos de exemplo acima (pode deletar)
-
+// --- MODELOS DE AUTENTICAÇÃO (BETTER AUTH) ---
 model User {
-  // nao mexer entre aqui >
-  id            String    @id @map("_id") // o id do user deve ser assim por causa do better auth
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
   name          String
   email         String    @unique
-  emailVerified Boolean?
+  emailVerified DateTime?
   image         String?
-  createdAt     DateTime
-  updatedAt     DateTime
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  role          Role      @default(USER)
-  // < e aqui
-
-
+  
+  // Relação com as Compras da Lojinha
+  compras       Compra[]
 
   @@map("user")
 }
 
-
-
-
-
-// evitar mexer daqui pra baixo
-// nesses 3 modelos do better auth
 model Session {
-  id        String   @id @map("_id")
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   expiresAt DateTime
-  token     String
-  createdAt DateTime
-  updatedAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
-  userId    String
+  userId    String   @db.ObjectId
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
   @@map("session")
 }
 
 model Account {
-  id                    String    @id @map("_id")
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
   accountId             String
   providerId            String
-  userId                String
+  userId                String    @db.ObjectId
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
@@ -106,19 +52,57 @@ model Account {
   refreshTokenExpiresAt DateTime?
   scope                 String?
   password              String?
-  createdAt             DateTime
-  updatedAt             DateTime
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@map("account")
 }
 
 model Verification {
-  id         String    @id @map("_id")
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
   identifier String
   value      String
   expiresAt  DateTime
-  createdAt  DateTime?
-  updatedAt  DateTime?
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
 
   @@map("verification")
+}
+
+// --- MODELOS DA LOJINHA ---
+model Categoria {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  nome       String
+  
+  // Relação N:N com Produtos (Sintaxe do MongoDB)
+  produtoIds String[]  @db.ObjectId
+  produtos   Produto[] @relation(fields: [produtoIds], references: [id])
+}
+
+model Produto {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  nome         String
+  descricao    String
+  preco        Float
+  
+  // Relação N:N com Categorias
+  categoriaIds String[]    @db.ObjectId
+  categorias   Categoria[] @relation(fields: [categoriaIds], references: [id])
+  
+  // Relação N:N com Compras
+  compraIds    String[]    @db.ObjectId
+  compras      Compra[]    @relation(fields: [compraIds], references: [id])
+}
+
+model Compra {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  precoTotal Float
+  
+  // Relação 1:N com User
+  userId     String    @db.ObjectId
+  user       User      @relation(fields: [userId], references: [id])
+  
+  // Relação N:N com Produtos
+  produtoIds String[]  @db.ObjectId
+  produtos   Produto[] @relation(fields: [produtoIds], references: [id])
 }

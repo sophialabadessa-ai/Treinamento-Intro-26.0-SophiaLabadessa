@@ -2,14 +2,30 @@
   "name": "noctiluz-monorepo",
   "private": true,
   "devDependencies": {
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "prisma": "^7.5.0"
   },
   "scripts": {
     "prepare": "husky"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-        "@prisma/client"
+      "@prisma/client"
     ]
-  }
+  },
+  "version": "1.0.0",
+  "description": "1. [Introdução](#introdução)\r 2. [Setup e Início de Projeto](#setup-e-início-de-projeto)\r 3. [Tecnologias Usadas](#tecnologias-usadas)\r 4. [Specs e Padrões de Projeto](#specs-e-padrões-de-projeto)\r 5. [Atualizando o monorepo](#atualizando-o-monorepo)",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sophialabadessa-ai/Treinamento-Intro-26.0-SophiaLabadessa.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sophialabadessa-ai/Treinamento-Intro-26.0-SophiaLabadessa/issues"
+  },
+  "homepage": "https://github.com/sophialabadessa-ai/Treinamento-Intro-26.0-SophiaLabadessa#readme"
 }
